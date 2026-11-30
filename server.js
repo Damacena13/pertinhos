@@ -1315,6 +1315,7 @@ app.get('/e/:id', (req, res) => {
 <meta http-equiv="refresh" content="0;url=${dest}"><meta name="robots" content="noindex"></head><body><p><a href="${dest}">Abrir no Pertinhos</a></p></body></html>`);
 });
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+app.use(require('./legal').handler(PUB_DIR)); // páginas legais com os dados do responsável (variáveis LEGAL_*, CONTACT_EMAIL, DPO_NAME)
 app.use(express.static(PUB_DIR, { extensions: ['html'], maxAge: PROD ? '1h' : 0 }));
 
 app.use((err, req, res, next) => {
