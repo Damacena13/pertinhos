@@ -12,7 +12,7 @@ O painel não é alterado pelo código. Em **Settings**:
 
 ## Plano grátis x usuários reais
 - No plano grátis não há disco: cada reinício ou publicação APAGA banco, fotos e contas. O painel ADM mostra um aviso vermelho nessa situação.
-- Para usuários reais: plano pago com disco. Use `render.paid.yaml.example` (renomeie para `render.yaml`) e aponte `DATA_DIR=/data`.
+- Para usuários reais: plano pago com disco. O `render.yaml` já vem no plano pago com disco em `/data` (`DATA_DIR=/data`). Para voltar ao teste grátis, use `render.free.yaml.example`.
 
 ## Uma vez só no seu computador
 1. Instale no VS Code a extensão **Cline** e configure o modelo e a chave. O arquivo `.clinerules` diz ao Cline as regras do projeto.
