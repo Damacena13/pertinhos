@@ -1,31 +1,46 @@
-# Render Blueprint do serviço pertinhos-oficial (plano GRÁTIS: serve para teste, NÃO para usuários reais).
-# Para usuários reais use render.paid.yaml.example (disco permanente).
+# Render Blueprint do serviço pertinhos-oficial: plano PAGO com disco permanente (para usuários reais).
+# O disco guarda o banco de dados, as fotos e o segredo do CPF, e sobrevive a reinícios e deploys.
+# Para voltar ao teste gratuito (dados temporários) veja render.free.yaml.example.
 services:
   - type: web
     name: pertinhos-oficial
     runtime: node
-    plan: free
+    plan: starter                                         # discos só existem em planos pagos
     region: ohio
     buildCommand: npm ci --include=dev && npm run build   # --include=dev: o minificador (terser) é dependência de desenvolvimento
     startCommand: npm start
     healthCheckPath: /healthz
     autoDeployTrigger: checksPass                         # só publica depois que os testes do GitHub passam
+    disk:
+      name: pertinho-data
+      mountPath: /data
+      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: 22.23.4
       - key: NODE_ENV
         value: production
       - key: DATA_DIR
-        value: /tmp/pertinhos-data                        # temporário: some a cada reinício (plano grátis não tem disco)
+        value: /data                                      # o disco acima: banco, fotos e segredo do CPF
       - key: TRUST_PROXY
         value: "1"
-      - key: PAYMENTS_MODE
-        value: "off"                                      # "demo" é recusado em produção; "asaas" só depois do teste no sandbox
+      - key: PAYMENTS_MODE                                # off | asaas. Fica só no painel, para o deploy não desligar os pagamentos
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      - key: CPF_PEPPER                                   # OBRIGATÓRIO: sem ele o segredo do CPF muda a cada reinício
+      - key: CPF_PEPPER                                   # OBRIGATÓRIO: sem ele o segredo do CPF muda e os CPFs deixam de bater
         sync: false
       - key: PUBLIC_URL
+        sync: false
+      - key: RESEND_API_KEY                               # e-mails de boas-vindas e de nova senha
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ASAAS_API_KEY
+        sync: false
+      - key: ASAAS_WEBHOOK_TOKEN
+        sync: false
+      - key: ASAAS_ENV                                    # sandbox | production
         sync: false
