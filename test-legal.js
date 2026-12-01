@@ -31,6 +31,13 @@ const src = (n) => fs.readFileSync(path.join(__dirname, 'public', n + '.html'), 
     }
     assert.ok(legal.render(src('termos'), env).includes('Endereço: Rua A, 1'));
   });
+  await t('Termos e Privacidade têm as cláusulas essenciais e usam um nome de marca só', () => {
+    const tm = src('termos'), pv = src('privacidade');
+    for (const k of ['licença de uso', 'Marco Civil', 'arrependimento', '7 dias', 'Disponibilidade', 'Mudanças nestes termos', 'foro']) assert.ok(tm.includes(k), 'Termos sem: ' + k);
+    for (const k of ['LGPD', 'ANPD', 'Estados Unidos', 'consentimento', 'Por quanto tempo', 'Seus direitos']) assert.ok(pv.includes(k), 'Privacidade sem: ' + k);
+    assert.ok(tm.includes('Nunca debitamos') && !tm.includes('renovação automática'), 'a cláusula de renovação precisa refletir o que o sistema faz');
+    for (const n of PAGES) assert.ok(!/\bPertinho\b(?!s)/.test(src(n)), n + ' mistura Pertinho e Pertinhos');
+  });
   await t('o encarregado (DPO) usa o nome do responsável quando não é informado outro', () => {
     const h = legal.render(src('privacidade'), { LEGAL_NAME: 'Maria', LEGAL_DOC: '1', CONTACT_EMAIL: 'a@b.com' });
     assert.ok(h.includes('Encarregado (DPO): Maria. E-mail:'));
