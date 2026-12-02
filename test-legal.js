@@ -38,6 +38,12 @@ const src = (n) => fs.readFileSync(path.join(__dirname, 'public', n + '.html'), 
     assert.ok(tm.includes('Nunca debitamos') && !tm.includes('renovação automática'), 'a cláusula de renovação precisa refletir o que o sistema faz');
     for (const n of PAGES) assert.ok(!/\bPertinho\b(?!s)/.test(src(n)), n + ' mistura Pertinho e Pertinhos');
   });
+  await t('Regras e Segurança cobrem o essencial e só prometem o que o sistema faz', () => {
+    const rg = src('regras'), sg = src('seguranca');
+    for (const k of ['Todo mundo é bem-vindo', 'em troca de dinheiro', 'drogas ilegais', 'menor de 18 anos', 'Denunciar']) assert.ok(rg.includes(k) || rg.includes(k.toLowerCase()), 'Regras sem: ' + k);
+    for (const k of ['Selo Verificado', 'O que acontece quando você denuncia', 'Golpes e dinheiro', 'Menores de idade', 'Onde pedir ajuda', '190', '180', '188', 'SaferNet']) assert.ok(sg.includes(k), 'Segurança sem: ' + k);
+    for (const n of ['regras', 'seguranca']) for (const k of ['Match Group', 'Tinder', 'equipe dedicada', 'criptografia das mensagens', 'tolerância zero']) assert.ok(!src(n).includes(k), n + ' promete o que não existe: ' + k);
+  });
   await t('o encarregado (DPO) usa o nome do responsável quando não é informado outro', () => {
     const h = legal.render(src('privacidade'), { LEGAL_NAME: 'Maria', LEGAL_DOC: '1', CONTACT_EMAIL: 'a@b.com' });
     assert.ok(h.includes('Encarregado (DPO): Maria. E-mail:'));
