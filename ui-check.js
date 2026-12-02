@@ -160,10 +160,10 @@ const ok = (n, c, extra) => { results.push([n, !!c]); console.log((c ? '  ok    
     ok('assinar o Plus muda o plano no cabeçalho', true);
     ok('raio sobe para 50 km', (await page.getAttribute('#fRadius', 'max')) === '50');
     await page.click('#t-descobrir');
-    await page.waitForFunction(() => document.querySelector('#deck .card:not(.back) .pbar') || !document.querySelector('#deck .card'));
-    const hasBar = await page.locator('#deck .card:not(.back) .pbar').count();
-    ok('com plano pago a foto passa de lado ao tocar na direita', await (async () => {
-      if (!hasBar) return true;
+    const extrasOk = await page.waitForSelector('#deck .card:not(.back) .pimg[data-i="1"]', { state: 'attached', timeout: 8000 }).then(() => true).catch(() => false);
+    ok('com plano pago o cartão traz as fotos extras liberadas', extrasOk);
+    ok('com plano pago a foto passa de lado ao tocar na direita e volta na esquerda', await (async () => {
+      if (!extrasOk) return false;
       const bb = await page.locator('#deck .card:not(.back)').boundingBox();
       await page.mouse.click(bb.x + bb.width * 0.85, bb.y + bb.height * 0.3);
       const on = await page.locator('#deck .card:not(.back) .pimg.on').getAttribute('data-i');
